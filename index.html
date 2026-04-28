@@ -3,56 +3,286 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>整蛊互动游戏</title>
-    <link rel="stylesheet" href="style.css">
+    <title>你是傻狗么</title>
+    <style>
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+        }
+
+        /* 主容器 */
+        .container {
+            text-align: center;
+            padding: 40px;
+        }
+
+        /* 主标题 */
+        h1 {
+            font-size: 3rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        /* 副标题 */
+        .subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        /* 狗狗表情包容器 */
+        .dog-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 40px;
+        }
+
+        /* 狗狗图片 */
+        .dog-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* 眼睛层 - 用于实现眼睛跟随效果 */
+        .eyes {
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* 单个眼睛 */
+        .eye {
+            width: 30px;
+            height: 30px;
+            background: #333;
+            border-radius: 50%;
+            position: relative;
+            transition: transform 0.1s ease;
+        }
+
+        /* 眼珠 */
+        .eye::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            top: 5px;
+            left: 5px;
+            transition: transform 0.1s ease;
+        }
+
+        /* 按钮容器 */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        /* 按钮基础样式 */
+        .btn {
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        /* 绿色按钮 - 接受 */
+        .btn-yes {
+            background: linear-gradient(135deg, #52c41a, #73d13d);
+            color: white;
+            box-shadow: 0 4px 15px rgba(82, 196, 26, 0.4);
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(82, 196, 26, 0.5);
+        }
+
+        .btn-yes:active {
+            transform: scale(0.95);
+        }
+
+        /* 红色按钮 - 拒绝 */
+        .btn-no {
+            background: linear-gradient(135deg, #ff4d4f, #ff7875);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 79, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .btn-no:hover {
+            transform: scale(1.1);
+        }
+
+        .btn-no.runaway {
+            position: fixed;
+            transition: all 0.3s ease;
+        }
+
+        /* 成功提示 */
+        .result {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .result.show {
+            display: flex;
+        }
+
+        .result-text {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .result-dog {
+            font-size: 5rem;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            .dog-container {
+                width: 200px;
+                height: 200px;
+            }
+            .btn {
+                padding: 15px 40px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
 </head>
 <body>
-    <!-- 主容器 -->
-    <div class="container">
-        
-        <!-- 初始状态：显示问题和按钮 -->
-        <div id="initial" class="section active">
-            <h1>你是傻狗么</h1>
-            <img src="https://mmbiz.qpic.cn/mmbiz_png/tgncfdn3ib5mibaeruubcfcrjp48cg1rpywrz4hjfrwhgjvrjzafuvttzuphdxlzgcev7njiaqsduko8jhx3d9ib8w/640" alt="神秘" class="main-img">
-            <div class="buttons">
-                <button onclick="showResult('believe')" class="btn btn-primary">是</button>
-                <button onclick="showResult('disbelieve')" class="btn btn-secondary">不是</button>
+    <!-- 主界面 -->
+    <div class="container" id="mainPage">
+        <h1>你是傻狗么</h1>
+        <p class="subtitle">请快速回答</p>
+
+        <!-- 狗狗表情包 -->
+        <div class="dog-container">
+            <img src="https://img.tukuppt.com/photo-grid/00/01/13/6152744c3b267836.jpg!cc_350x350.jpg" alt="狗狗" class="dog-img" id="dogImg">
+            <!-- 眼睛层 -->
+            <div class="eyes" id="eyes">
+                <div class="eye" id="eyeLeft"></div>
+                <div class="eye" id="eyeRight"></div>
             </div>
         </div>
 
-        <!-- 选择相信后的结果 -->
-        <div id="believe" class="section result">
-            <h1>你才知道你是傻狗？</h1>
-            <img src="https://img.freepik.com/free-vector/cute-animal-characters-holding-question-mark_23-2148476492.jpg?w=400" alt="整蛊" class="main-img">
-            <p class="result-text">哈哈哈哈哈哈哈哈哈</p>
-            <button onclick="reset()" class="btn btn-back">重新开始</button>
+        <!-- 按钮 -->
+        <div class="buttons">
+            <button class="btn btn-yes" onclick="sayYes()">是</button>
+            <button class="btn btn-no" id="btnNo" onmouseenter="runAway()">不是</button>
         </div>
+    </div>
 
-        <!-- 选择不相信后的结果 -->
-        <div id="disbelieve" class="section result">
-            <h1>我是皇帝，我说你是你就是</h1>
-            <img src="https://q8.itc.cn/q_70/images03/20240307/f61687de03ca4235aefb857f6e95f471.jpeg" alt="吓人" class="main-img">
-            <p class="result-text">嘿嘿嘿嘿嘿嘿</p>
-            <button onclick="reset()" class="btn btn-back">重新开始</button>
-        </div>
-
+    <!-- 结果界面 -->
+    <div class="result" id="resultPage">
+        <div class="result-text" id="resultText">哈哈哈你承认了！</div>
+        <div class="result-dog" id="resultEmoji">🐶💀</div>
+        <button class="btn btn-yes" style="margin-top: 30px;" onclick="restart()">再来一次</button>
     </div>
 
     <script>
-        // 显示结果函数：隐藏初始界面，显示对应结果
-        function showResult(type) {
-            // 隐藏初始界面
-            document.getElementById('initial').classList.remove('active');
-            // 显示对应结果
-            document.getElementById(type).classList.add('active');
+        // 狗狗坏笑图片列表 - 可以自行替换图片URL
+        const dogExpressions = [
+            "https://img.tukuppt.com/photo-grid/00/01/13/6152744c3b267836.jpg!cc_350x350.jpg",  // 普通
+            "https://img.tukuppt.com/photo-grid/00/01/14/615274614e43f8357.jpg!cc_350x350.jpg",  // 坏笑
+            "https://img.tukuppt.com/photo-grid/00/01/15/6152747c3b2678368.jpg!cc_350x350.jpg"   // 更坏笑
+        ];
+        let clickCount = 0;
+
+        // 点击"是"按钮
+        function sayYes() {
+            document.getElementById('mainPage').style.display = 'none';
+            document.getElementById('resultPage').classList.add('show');
         }
 
-        // 重置函数：返回初始状态
-        function reset() {
-            // 隐藏所有结果
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            // 显示初始界面
-            document.getElementById('initial').classList.add('active');
+        // 点击"不是"按钮 - 逃跑效果
+        function runAway() {
+            const btn = document.getElementById('btnNo');
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            
+            // 计算随机逃跑位置
+            const randomX = Math.random() * (windowWidth - 150);
+            const randomY = Math.random() * (windowHeight - 100);
+            
+            // 让按钮逃跑
+            btn.classList.add('runaway');
+            btn.style.left = randomX + 'px';
+            btn.style.top = randomY + 'px';
+        }
+
+        // 狗狗眼睛跟随鼠标
+        document.addEventListener('mousemove', function(e) {
+            const eyes = document.querySelectorAll('.eye');
+            const dogContainer = document.getElementById('eyes');
+            const rect = dogContainer.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            // 计算鼠标相对于眼睛中心的位置
+            const deltaX = e.clientX - centerX;
+            const deltaY = e.clientY - centerY;
+            
+            // 限制移动范围
+            const maxMove = 5;
+            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            const moveX = distance > 0 ? (deltaX / distance) * Math.min(Math.abs(deltaX), maxMove) : 0;
+            const moveY = distance > 0 ? (deltaY / distance) * Math.min(Math.abs(deltaY), maxMove) : 0;
+            
+            // 移动眼珠
+            eyes.forEach(eye => {
+                eye.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            });
+        });
+
+        // 重新开始
+        function restart() {
+            document.getElementById('mainPage').style.display = 'block';
+            document.getElementById('resultPage').classList.remove('show');
+            clickCount = 0;
+            // 重置按钮位置
+            const btn = document.getElementById('btnNo');
+            btn.classList.remove('runaway');
+            btn.style.left = '';
+            btn.style.top = '';
         }
     </script>
 </body>
