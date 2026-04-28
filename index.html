@@ -52,93 +52,84 @@
             margin-bottom: 25px;
         }
 
-        .dog-container {
+        /* 黄色表情容器 */
+        .face {
             position: relative;
             width: 180px;
             height: 180px;
             margin: 0 auto 25px;
             background: #ffe066;
             border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 100px;
             transition: all 0.3s ease;
         }
 
-        .dog-container.evil {
+        .face.evil {
             background: #ff9999;
             transform: scale(1.1);
         }
 
-        .dog-container.very-evil {
+        .face.very-evil {
             background: #ff6666;
             transform: scale(1.2);
         }
 
+        /* 眼睛容器 */
         .eyes {
             position: absolute;
             top: 30%;
             left: 50%;
             transform: translateX(-50%);
-            width: 80px;
+            width: 100px;
             display: flex;
             justify-content: space-between;
-            pointer-events: none;
         }
 
+        /* 单个眼睛 */
         .eye {
-            width: 24px;
-            height: 24px;
+            width: 30px;
+            height: 30px;
             background: #333;
             border-radius: 50%;
             position: relative;
             transition: transform 0.05s linear;
         }
 
+        /* 眼珠 */
         .eye::after {
             content: '';
             position: absolute;
-            width: 8px;
-            height: 8px;
+            width: 10px;
+            height: 10px;
             background: white;
             border-radius: 50%;
-            top: 3px;
-            left: 3px;
+            top: 5px;
+            left: 5px;
+            transition: transform 0.05s linear;
         }
 
+        /* 嘴巴 */
         .mouth {
             position: absolute;
             bottom: 25%;
             left: 50%;
             transform: translateX(-50%);
-            width: 50px;
-            height: 25px;
+            width: 60px;
+            height: 30px;
             border-bottom: 4px solid #333;
             border-radius: 0 0 50px 50px;
             transition: all 0.3s ease;
         }
 
-        .dog-container.evil .mouth {
-            width: 70px;
-            height: 35px;
+        .face.evil .mouth {
+            width: 80px;
+            height: 40px;
             border-width: 5px;
         }
 
-        .dog-container.very-evil .mouth {
-            width: 90px;
-            height: 45px;
+        .face.very-evil .mouth {
+            width: 100px;
+            height: 50px;
             border-width: 6px;
-        }
-
-        .main-img {
-            width: 100%;
-            max-width: 300px;
-            height: auto;
-            border-radius: 15px;
-            margin-bottom: 25px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-            display: none;
         }
 
         .buttons {
@@ -219,10 +210,9 @@
                 flex-direction: column;
                 min-height: auto;
             }
-            .dog-container {
+            .face {
                 width: 140px;
                 height: 140px;
-                font-size: 70px;
             }
         }
     </style>
@@ -231,13 +221,12 @@
     <div class="container">
         <div id="initial" class="section active">
             <h1>你是傻狗么</h1>
-            <div class="dog-container" id="dogContainer">
-                🐕
-                <div class="eyes" id="eyes">
+            <div class="face" id="faceContainer">
+                <div class="eyes">
                     <div class="eye" id="eyeLeft"></div>
                     <div class="eye" id="eyeRight"></div>
                 </div>
-                <div class="mouth" id="mouth"></div>
+                <div class="mouth"></div>
             </div>
             <div class="buttons">
                 <button onclick="showResult('believe')" class="btn btn-primary">是</button>
@@ -247,8 +236,7 @@
 
         <div id="believe" class="section result">
             <h1>你才知道你是傻狗？</h1>
-            <div class="dog-container very-evil">
-                🐕
+            <div class="face very-evil">
                 <div class="eyes">
                     <div class="eye"></div>
                     <div class="eye"></div>
@@ -261,8 +249,12 @@
 
         <div id="disbelieve" class="section result">
             <h1>我是皇帝，我说你是你就是</h1>
-            <div class="dog-container" style="background: #333;">
-                👑
+            <div class="face" style="background: #333;">
+                <div class="eyes">
+                    <div class="eye" style="background: white;"></div>
+                    <div class="eye" style="background: white;"></div>
+                </div>
+                <div class="mouth" style="border-color: white;"></div>
             </div>
             <p class="result-text">嘿嘿嘿嘿嘿嘿</p>
             <button onclick="reset()" class="btn btn-back">重新开始</button>
@@ -272,40 +264,46 @@
     <script>
         const btnNo = document.getElementById('btnNo');
         const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        const dogContainer = document.getElementById('dogContainer');
+        const faceContainer = document.getElementById('faceContainer');
         const eyeLeft = document.getElementById('eyeLeft');
         const eyeRight = document.getElementById('eyeRight');
         let evilLevel = 0;
 
+        // 眼睛跟随鼠标
         document.addEventListener('mousemove', function(e) {
             const eyes = [eyeLeft, eyeRight];
             eyes.forEach(eye => {
                 const rect = eye.getBoundingClientRect();
                 const eyeCenterX = rect.left + rect.width / 2;
                 const eyeCenterY = rect.top + rect.height / 2;
+
                 const deltaX = e.clientX - eyeCenterX;
                 const deltaY = e.clientY - eyeCenterY;
+
                 const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-                const maxMove = 4;
-                const moveX = distance > 0 ? (deltaX / distance) * Math.min(Math.abs(deltaX) / 10, maxMove) : 0;
-                const moveY = distance > 0 ? (deltaY / distance) * Math.min(Math.abs(deltaY) / 10, maxMove) : 0;
+                const maxMove = 6;
+                const moveX = distance > 0 ? (deltaX / distance) * Math.min(Math.abs(deltaX) / 8, maxMove) : 0;
+                const moveY = distance > 0 ? (deltaY / distance) * Math.min(Math.abs(deltaY) / 8, maxMove) : 0;
+
                 eye.style.transform = `translate(${moveX}px, ${moveY}px)`;
             });
         });
 
+        // 点击"是" - 表情变红变大
         function showResult(type) {
             if (type === 'believe') {
                 evilLevel++;
                 if (evilLevel >= 2) {
-                    dogContainer.classList.add('very-evil');
+                    faceContainer.classList.add('very-evil');
                 } else {
-                    dogContainer.classList.add('evil');
+                    faceContainer.classList.add('evil');
                 }
             }
             document.getElementById('initial').classList.remove('active');
             document.getElementById(type).classList.add('active');
         }
 
+        // 按钮逃跑
         function escapeButton() {
             const windowWidth = window.innerWidth;
             const windowHeight = window.innerHeight;
@@ -335,7 +333,7 @@
             btnNo.classList.remove('escaped');
             btnNo.style.left = '';
             btnNo.style.top = '';
-            dogContainer.classList.remove('evil', 'very-evil');
+            faceContainer.classList.remove('evil', 'very-evil');
             evilLevel = 0;
         }
     </script>
