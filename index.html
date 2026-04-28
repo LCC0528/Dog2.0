@@ -2,55 +2,212 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>鏁磋泭浜掑姩娓告垙</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>整蛊互动游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .section {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #333;
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+        }
+
+        .main-img {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            min-height: 60px;
+            position: relative;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #52c41a, #73d13d);
+            color: white;
+            box-shadow: 0 4px 15px rgba(82, 196, 26, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff4d4f, #ff7875);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 79, 0.4);
+            position: relative;
+        }
+
+        .btn-secondary.escaped {
+            position: fixed;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back {
+            background: #333;
+            color: white;
+            margin-top: 15px;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .result-text {
+            color: #666;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 480px) {
+            .section {
+                padding: 30px 20px;
+            }
+            h1 {
+                font-size: 1.3rem;
+            }
+            .btn {
+                padding: 12px 30px;
+                font-size: 1rem;
+                width: 100%;
+            }
+            .buttons {
+                flex-direction: column;
+                min-height: auto;
+            }
+        }
+    </style>
 </head>
 <body>
-    <!-- 涓诲鍣?-->
     <div class="container">
-        
-        <!-- 鍒濆鐘舵€侊細鏄剧ず闂鍜屾寜閽?-->
         <div id="initial" class="section active">
-            <h1>浣犳槸鍌荤嫍涔?/h1>
-            <img src="https://mmbiz.qpic.cn/mmbiz_png/tgncfdn3ib5mibaeruubcfcrjp48cg1rpywrz4hjfrwhgjvrjzafuvttzuphdxlzgcev7njiaqsduko8jhx3d9ib8w/640" alt="绁炵" class="main-img">
+            <h1>你是傻狗么</h1>
+            <img src="https://mmbiz.qpic.cn/mmbiz_png/tgncfdn3ib5mibaeruubcfcrjp48cg1rpywrz4hjfrwhgjvrjzafuvttzuphdxlzgcev7njiaqsduko8jhx3d9ib8w/640" alt="神秘" class="main-img">
             <div class="buttons">
-                <button onclick="showResult('believe')" class="btn btn-primary">鏄?/button>
-                <button onclick="showResult('disbelieve')" class="btn btn-secondary">涓嶆槸</button>
+                <button onclick="showResult('believe')" class="btn btn-primary">是</button>
+                <button id="btnNo" class="btn btn-secondary">不是</button>
             </div>
         </div>
 
-        <!-- 閫夋嫨鐩镐俊鍚庣殑缁撴灉 -->
         <div id="believe" class="section result">
-            <h1>浣犳墠鐭ラ亾浣犳槸鍌荤嫍锛?/h1>
-            <img src="https://img.freepik.com/free-vector/cute-animal-characters-holding-question-mark_23-2148476492.jpg?w=400" alt="鏁磋泭" class="main-img">
-            <p class="result-text">鍝堝搱鍝堝搱鍝堝搱鍝堝搱鍝?/p>
-            <button onclick="reset()" class="btn btn-back">閲嶆柊寮€濮?/button>
+            <h1>你才知道你是傻狗？</h1>
+            <img src="https://img.tukuppt.com/photo-grid/00/01/13/6152744c3b267836.jpg!cc_350x350.jpg" alt="整蛊" class="main-img">
+            <p class="result-text">哈哈哈哈哈哈哈哈哈哈哈</p>
+            <button onclick="reset()" class="btn btn-back">重新开始</button>
         </div>
 
-        <!-- 閫夋嫨涓嶇浉淇″悗鐨勭粨鏋?-->
         <div id="disbelieve" class="section result">
-            <h1>鎴戞槸鐨囧笣锛屾垜璇翠綘鏄綘灏辨槸</h1>
-            <img src="https://q8.itc.cn/q_70/images03/20240307/f61687de03ca4235aefb857f6e95f471.jpeg" alt="鍚撲汉" class="main-img">
-            <p class="result-text">鍢垮樋鍢垮樋鍢垮樋</p>
-            <button onclick="reset()" class="btn btn-back">閲嶆柊寮€濮?/button>
+            <h1>我是皇帝，我说你是你就是</h1>
+            <img src="https://q8.itc.cn/q_70/images03/20240307/f61687de03ca4235aefb857f6e95f471.jpeg" alt="吓人" class="main-img">
+            <p class="result-text">嘿嘿嘿嘿嘿嘿</p>
+            <button onclick="reset()" class="btn btn-back">重新开始</button>
         </div>
-
     </div>
 
     <script>
-        // 鏄剧ず缁撴灉鍑芥暟锛氶殣钘忓垵濮嬬晫闈紝鏄剧ず瀵瑰簲缁撴灉
+        const btnNo = document.getElementById('btnNo');
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+        function escapeButton() {
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            const btnWidth = 120;
+            const btnHeight = 50;
+
+            const randomX = Math.random() * (windowWidth - btnWidth);
+            const randomY = Math.random() * (windowHeight - btnHeight);
+
+            btnNo.classList.add('escaped');
+            btnNo.style.left = randomX + 'px';
+            btnNo.style.top = randomY + 'px';
+        }
+
+        if (isMobile) {
+            btnNo.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                escapeButton();
+            });
+        } else {
+            btnNo.addEventListener('mouseenter', function(e) {
+                escapeButton();
+            });
+        }
+
         function showResult(type) {
-            // 闅愯棌鍒濆鐣岄潰
             document.getElementById('initial').classList.remove('active');
-            // 鏄剧ず瀵瑰簲缁撴灉
             document.getElementById(type).classList.add('active');
         }
 
-        // 閲嶇疆鍑芥暟锛氳繑鍥炲垵濮嬬姸鎬?        function reset() {
-            // 闅愯棌鎵€鏈夌粨鏋?            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            // 鏄剧ず鍒濆鐣岄潰
+        function reset() {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.getElementById('initial').classList.add('active');
+            btnNo.classList.remove('escaped');
+            btnNo.style.left = '';
+            btnNo.style.top = '';
         }
     </script>
 </body>
