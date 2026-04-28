@@ -52,6 +52,83 @@
             margin-bottom: 25px;
         }
 
+        /* 狗狗容器 */
+        .dog-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 25px;
+        }
+
+        /* 狗狗图片 */
+        .dog-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+
+        /* 眼睛容器 */
+        .eyes {
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        /* 单个眼睛 */
+        .eye {
+            width: 28px;
+            height: 28px;
+            background: #333;
+            border-radius: 50%;
+            position: relative;
+            transition: transform 0.05s linear;
+        }
+
+        /* 眼珠 */
+        .eye::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            top: 4px;
+            left: 4px;
+        }
+
+        /* 嘴巴 */
+        .mouth {
+            position: absolute;
+            bottom: 25%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 30px;
+            border-bottom: 4px solid #333;
+            border-left: 4px solid #333;
+            border-right: 4px solid #333;
+            border-radius: 0 0 50px 50px;
+            transition: all 0.3s ease;
+        }
+
+        .dog-container.evil .mouth {
+            width: 80px;
+            height: 40px;
+            border-width: 5px;
+        }
+
+        .dog-container.very-evil .mouth {
+            width: 100px;
+            height: 50px;
+            border-width: 6px;
+        }
+
         .main-img {
             width: 100%;
             max-width: 300px;
@@ -59,6 +136,7 @@
             border-radius: 15px;
             margin-bottom: 25px;
             box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            display: none;
         }
 
         .buttons {
@@ -139,6 +217,10 @@
                 flex-direction: column;
                 min-height: auto;
             }
+            .dog-container {
+                width: 160px;
+                height: 160px;
+            }
         }
     </style>
 </head>
@@ -146,7 +228,14 @@
     <div class="container">
         <div id="initial" class="section active">
             <h1>你是傻狗么</h1>
-            <img src="https://mmbiz.qpic.cn/mmbiz_png/tgncfdn3ib5mibaeruubcfcrjp48cg1rpywrz4hjfrwhgjvrjzafuvttzuphdxlzgcev7njiaqsduko8jhx3d9ib8w/640" alt="神秘" class="main-img">
+            <div class="dog-container" id="dogContainer">
+                <img src="https://img.tukuppt.com/photo-grid/00/01/13/6152744c3b267836.jpg!cc_350x350.jpg" alt="狗狗" class="dog-img" id="dogImg">
+                <div class="eyes" id="eyes">
+                    <div class="eye" id="eyeLeft"></div>
+                    <div class="eye" id="eyeRight"></div>
+                </div>
+                <div class="mouth" id="mouth"></div>
+            </div>
             <div class="buttons">
                 <button onclick="showResult('believe')" class="btn btn-primary">是</button>
                 <button id="btnNo" class="btn btn-secondary">不是</button>
@@ -155,14 +244,21 @@
 
         <div id="believe" class="section result">
             <h1>你才知道你是傻狗？</h1>
-            <img src="https://img.tukuppt.com/photo-grid/00/01/13/6152744c3b267836.jpg!cc_350x350.jpg" alt="整蛊" class="main-img">
+            <div class="dog-container very-evil">
+                <img src="https://img.tukuppt.com/photo-grid/00/01/15/6152747c3b2678368.jpg!cc_350x350.jpg" alt="整蛊" class="dog-img" style="display: block;">
+                <div class="eyes">
+                    <div class="eye" id="eyeLeft2"></div>
+                    <div class="eye" id="eyeRight2"></div>
+                </div>
+                <div class="mouth"></div>
+            </div>
             <p class="result-text">哈哈哈哈哈哈哈哈哈哈哈</p>
             <button onclick="reset()" class="btn btn-back">重新开始</button>
         </div>
 
         <div id="disbelieve" class="section result">
             <h1>我是皇帝，我说你是你就是</h1>
-            <img src="https://q8.itc.cn/q_70/images03/20240307/f61687de03ca4235aefb857f6e95f471.jpeg" alt="吓人" class="main-img">
+            <img src="https://q8.itc.cn/q_70/images03/20240307/f61687de03ca4235aefb857f6e95f471.jpeg" alt="吓人" class="main-img" style="display: block;">
             <p class="result-text">嘿嘿嘿嘿嘿嘿</p>
             <button onclick="reset()" class="btn btn-back">重新开始</button>
         </div>
@@ -171,16 +267,55 @@
     <script>
         const btnNo = document.getElementById('btnNo');
         const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        const dogContainer = document.getElementById('dogContainer');
+        const eyeLeft = document.getElementById('eyeLeft');
+        const eyeRight = document.getElementById('eyeRight');
+        let evilLevel = 0;
 
+        // 眼睛跟随鼠标
+        document.addEventListener('mousemove', function(e) {
+            const eyes = [eyeLeft, eyeRight];
+            eyes.forEach(eye => {
+                const rect = eye.getBoundingClientRect();
+                const eyeCenterX = rect.left + rect.width / 2;
+                const eyeCenterY = rect.top + rect.height / 2;
+
+                const deltaX = e.clientX - eyeCenterX;
+                const deltaY = e.clientY - eyeCenterY;
+
+                const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+                const maxMove = 4;
+                const moveX = distance > 0 ? (deltaX / distance) * Math.min(Math.abs(deltaX) / 10, maxMove) : 0;
+                const moveY = distance > 0 ? (deltaY / distance) * Math.min(Math.abs(deltaY) / 10, maxMove) : 0;
+
+                eye.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            });
+        });
+
+        // 点击"是"按钮 - 狗狗变坏
+        function showResult(type) {
+            if (type === 'believe') {
+                evilLevel++;
+                if (evilLevel >= 2) {
+                    dogContainer.classList.add('very-evil');
+                    document.getElementById('dogImg').src = 'https://img.tukuppt.com/photo-grid/00/01/15/6152747c3b2678368.jpg!cc_350x350.jpg';
+                } else {
+                    dogContainer.classList.add('evil');
+                    document.getElementById('dogImg').src = 'https://img.tukuppt.com/photo-grid/00/01/14/615274614e43f8357.jpg!cc_350x350.jpg';
+                }
+            }
+            document.getElementById('initial').classList.remove('active');
+            document.getElementById(type).classList.add('active');
+        }
+
+        // 按钮逃跑
         function escapeButton() {
             const windowWidth = window.innerWidth;
             const windowHeight = window.innerHeight;
             const btnWidth = 120;
             const btnHeight = 50;
-
             const randomX = Math.random() * (windowWidth - btnWidth);
             const randomY = Math.random() * (windowHeight - btnHeight);
-
             btnNo.classList.add('escaped');
             btnNo.style.left = randomX + 'px';
             btnNo.style.top = randomY + 'px';
@@ -192,14 +327,9 @@
                 escapeButton();
             });
         } else {
-            btnNo.addEventListener('mouseenter', function(e) {
+            btnNo.addEventListener('mouseenter', function() {
                 escapeButton();
             });
-        }
-
-        function showResult(type) {
-            document.getElementById('initial').classList.remove('active');
-            document.getElementById(type).classList.add('active');
         }
 
         function reset() {
@@ -208,6 +338,9 @@
             btnNo.classList.remove('escaped');
             btnNo.style.left = '';
             btnNo.style.top = '';
+            dogContainer.classList.remove('evil', 'very-evil');
+            document.getElementById('dogImg').src = 'https://img.tukuppt.com/photo-grid/00/01/13/6152744c3b267836.jpg!cc_350x350.jpg';
+            evilLevel = 0;
         }
     </script>
 </body>
